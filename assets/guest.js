@@ -1,4 +1,4 @@
-// Duff Gatherings — guest page logic (RSVP, add someone, what to bring, guest list).
+// Duff Gatherings — guest page logic (RSVP, add someone, what to bring, songs, wall, guest list, calendar).
 (function () {
   const { el, initials, party, toast } = window.DG_UTIL;
   const api = window.DG_API;
@@ -7,14 +7,14 @@
   const $ = (id) => document.getElementById(id);
 
   const STATUS = { yes: 'Going', maybe: 'Maybe', no: "Can't make it" };
-  let event = null, rsvps = [], cats = [], claims = [];
+  let event = null, rsvps = [], cats = [], claims = [], songs = [], posts = [];
   let tab = 'yes';
   let openClaimCat = null;
 
   // ---------- local memory (which RSVPs / claims this phone made) ----------
   function mem() {
-    try { return Object.assign({ me: null, added: [], claims: [], myName: '' }, JSON.parse(localStorage.getItem(storeKey) || '{}')); }
-    catch { return { me: null, added: [], claims: [], myName: '' }; }
+    try { return Object.assign({ me: null, added: [], claims: [], songs: [], posts: [], myName: '' }, JSON.parse(localStorage.getItem(storeKey) || '{}')); }
+    catch { return { me: null, added: [], claims: [], songs: [], posts: [], myName: '' }; }
   }
   function saveMem(m) { localStorage.setItem(storeKey, JSON.stringify(m)); }
   const myIds = () => { const m = mem(); return new Set([m.me && m.me.id, ...m.added.map(a => a.id)].filter(Boolean)); };
@@ -33,6 +33,7 @@
       const s = Math.max(0, Math.floor((target - new Date()) / 1000));
       [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
         .forEach((v, i) => { parts[i].textContent = v; });
+      parts[0].parentNode.classList.toggle('hidden', s < 86400);
       if (s === 0) $('countdown-done') && $('countdown-done').classList.remove('hidden');
     };
     tick(); setInterval(tick, 1000);
@@ -40,23 +41,131 @@
 
   // ---------- data ----------
   async function load() {
-    const evs = await api.get('events?select=id,slug,title,rsvp_open&slug=eq.' + encodeURIComponent(slug));
+    const evs = await api.get('events?select=id,slug,title,rsvp_open,playlist_url&slug=eq.' + encodeURIComponent(slug));
     event = evs[0];
     if (!event) throw new Error('Event not found');
-    [rsvps, cats, claims] = await Promise.all([
+    [rsvps, cats, claims, songs, posts] = await Promise.all([
       api.get('rsvps?select=id,name,status,adults,kids,added_by,created_at&event_id=eq.' + event.id + '&order=created_at'),
       api.get('bring_categories?select=id,name,slots,sort&event_id=eq.' + event.id + '&order=sort'),
-      api.get('bring_claims?select=id,category_id,item,who,created_at&event_id=eq.' + event.id + '&order=created_at')
+      api.get('bring_claims?select=id,category_id,item,who,created_at&event_id=eq.' + event.id + '&order=created_at'),
+      api.get('song_requests?select=id,song,artist,who,created_at&event_id=eq.' + event.id + '&order=created_at'),
+      api.get('messages?select=id,name,body,created_at&event_id=eq.' + event.id + '&order=created_at.desc&limit=200')
     ]);
     renderAll();
   }
 
-  function renderAll() { renderTally(); renderGuests(); renderBring(); renderClosed(); }
+  function renderAll() { renderTally(); renderGuests(); renderBring(); renderSongs(); renderWall(); renderClosed(); }
 
   function renderClosed() {
     const closed = event && !event.rsvp_open;
     $('rsvp-closed').classList.toggle('hidden', !closed);
     $('rsvp-form').classList.toggle('hidden', closed);
+    $('song-form').classList.toggle('hidden', closed);
+    $('wall-form').classList.toggle('hidden', closed);
+  }
+
+  // ---------- calendar ----------
+  function renderCalendar() {
+    const d = document.body.dataset;
+    const tz = d.tz || 'America/New_York';
+    const stamp = (iso) => iso.replace(/[-:]/g, '').slice(0, 15);
+    const url = location.origin + location.pathname;
+    const google = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+      '&text=' + encodeURIComponent(d.title) + '&dates=' + stamp(d.start) + '/' + stamp(d.end) +
+      '&ctz=' + encodeURIComponent(tz) + '&location=' + encodeURIComponent(d.location) +
+      '&details=' + encodeURIComponent('RSVP, what to bring, and who\'s coming: ' + url);
+    const outlook = 'https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent' +
+      '&subject=' + encodeURIComponent(d.title) + '&startdt=' + encodeURIComponent(d.start) + '&enddt=' + encodeURIComponent(d.end) +
+      '&location=' + encodeURIComponent(d.location) + '&body=' + encodeURIComponent(url);
+    const ics = () => {
+      const esc = (t) => String(t).replace(/[\\;,]/g, (m) => '\\' + m);
+      const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Duff Gatherings//EN', 'BEGIN:VEVENT',
+        'UID:' + slug + '@duff-gatherings', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+        'DTSTART;TZID=' + tz + ':' + stamp(d.start), 'DTEND;TZID=' + tz + ':' + stamp(d.end),
+        'SUMMARY:' + esc(d.title), 'LOCATION:' + esc(d.location), 'DESCRIPTION:' + esc(url), 'URL:' + url,
+        'BEGIN:VALARM', 'TRIGGER:-PT3H', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(d.title), 'END:VALARM',
+        'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/calendar' })), download: slug + '.ics' });
+      document.body.append(a); a.click(); a.remove();
+    };
+    document.querySelectorAll('[data-cal]').forEach(box => box.replaceChildren(
+      el('button', { type: 'button', onclick: ics }, 'Apple / iPhone'),
+      el('a', { href: google, target: '_blank', rel: 'noopener' }, 'Google'),
+      el('a', { href: outlook, target: '_blank', rel: 'noopener' }, 'Outlook'),
+      el('button', { type: 'button', onclick: ics }, 'Other (.ics)')));
+  }
+
+  // ---------- song requests ----------
+  function renderSongs() {
+    const link = $('playlist-link');
+    if (event.playlist_url) { link.href = event.playlist_url; link.classList.remove('hidden'); } else link.classList.add('hidden');
+    const mine = new Map(mem().songs.map(x => [x.id, x.token]));
+    const list = $('song-list');
+    list.replaceChildren(...(songs.length ? songs.map((x, i) => el('li', {},
+      el('span', { class: 'num', 'aria-hidden': 'true' }, i + 1),
+      el('div', { style: 'min-width:0;flex:1' },
+        el('div', { class: 't' }, x.song, x.artist ? el('span', { style: 'font-weight:400;color:var(--muted)' }, ' — ' + x.artist) : null),
+        el('div', { class: 's' }, 'requested by ' + x.who)),
+      mine.has(x.id) ? el('button', { class: 'linkish', type: 'button', onclick: () => removeMine('delete_my_song', 'songs', x.id, mine.get(x.id)) }, 'remove') : null))
+      : [el('li', { class: 'empty', style: 'border:0;background:none;padding:0' }, 'No requests yet — start the playlist!')]));
+  }
+  async function submitSong(ev) {
+    ev.preventDefault();
+    const msg = $('song-msg'); msg.textContent = '';
+    const song = $('song-title').value.trim(), who = $('song-who').value.trim();
+    if (!song || !who) { msg.textContent = 'Add the song and your name.'; return; }
+    const btn = $('song-submit'); btn.disabled = true;
+    try {
+      const rows = await api.rpc('request_song', { p_event: slug, p_song: song, p_artist: $('song-artist').value, p_who: who });
+      const m = mem(); m.songs.push({ id: rows[0].id, token: rows[0].edit_token }); if (!m.myName) m.myName = who; saveMem(m);
+      $('song-title').value = ''; $('song-artist').value = '';
+      await load(); toast('Added "' + song + '"');
+    } catch (e) { msg.textContent = e.message; }
+    finally { btn.disabled = false; }
+  }
+
+  // ---------- message wall ----------
+  function ago(iso) {
+    const s = (Date.now() - new Date(iso)) / 1000;
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + 'm ago';
+    if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+  function renderWall() {
+    const mine = new Map(mem().posts.map(x => [x.id, x.token]));
+    $('wall-list').replaceChildren(...(posts.length ? posts.map(x => el('article', { class: 'post' },
+      el('div', { class: 'meta' }, el('b', {}, x.name),
+        el('span', {}, ago(x.created_at), mine.has(x.id) ? el('span', {}, ' · ', el('button', { class: 'linkish', type: 'button', onclick: () => removeMine('delete_my_message', 'posts', x.id, mine.get(x.id)) }, 'delete')) : null)),
+      el('p', {}, x.body)))
+      : [el('div', { class: 'empty' }, 'Nothing here yet. Be the first to say hi!')]));
+  }
+  async function submitWall(ev) {
+    ev.preventDefault();
+    const msg = $('wall-msg'); msg.textContent = '';
+    const body = $('wall-body').value.trim(), name = $('wall-name').value.trim();
+    if (!body || !name) { msg.textContent = 'Add a message and your name.'; return; }
+    const btn = $('wall-submit'); btn.disabled = true;
+    try {
+      const rows = await api.rpc('post_message', { p_event: slug, p_name: name, p_body: body });
+      const m = mem(); m.posts.push({ id: rows[0].id, token: rows[0].edit_token }); if (!m.myName) m.myName = name; saveMem(m);
+      $('wall-body').value = '';
+      await load(); toast('Posted');
+    } catch (e) { msg.textContent = e.message; }
+    finally { btn.disabled = false; }
+  }
+
+  async function removeMine(fn, key, id, token) {
+    try {
+      await api.rpc(fn, { p_id: id, p_token: token });
+      const m = mem(); m[key] = m[key].filter(x => x.id !== id); saveMem(m);
+      await load(); toast('Removed');
+    } catch (e) { toast(e.message); }
+  }
+  function fillNames() {
+    const n = mem().myName;
+    if (!n) return;
+    for (const id of ['song-who', 'wall-name']) if (!$(id).value) $(id).value = n;
   }
 
   function count(st) { return rsvps.filter(r => r.status === st).length; }
@@ -118,6 +227,7 @@
       $('rsvp-saved').classList.remove('hidden');
       $('rsvp-saved-text').textContent = 'You answered "' + STATUS[r.status] + '". Change anything below and save again.';
       $('rsvp-submit').textContent = 'Update my RSVP';
+      $('rsvp-cal').classList.toggle('hidden', r.status === 'no');
     } catch (e) { /* offline or removed — ignore */ }
   }
 
@@ -143,6 +253,9 @@
       $('rsvp-submit').textContent = 'Update my RSVP';
       $('rsvp-saved').classList.remove('hidden');
       $('rsvp-saved-text').textContent = 'You answered "' + STATUS[answer] + '". Change anything below and save again.';
+      $('rsvp-cal').classList.toggle('hidden', answer === 'no');
+      if (answer === 'yes' && window.DG_FX) window.DG_FX.burst();
+      fillNames();
       tab = answer; await load();
       if (answer !== 'no' && !claims.some(c => mem().claims.some(x => x.id === c.id))) toast('Saved! Want to sign up to bring something?');
       else toast('RSVP saved');
@@ -250,8 +363,11 @@
     $('add-open').addEventListener('click', openAdd);
     $('add-cancel').addEventListener('click', () => $('add-dialog').close());
     $('add-form').addEventListener('submit', submitAdd);
+    $('song-form').addEventListener('submit', submitSong);
+    $('wall-form').addEventListener('submit', submitWall);
+    renderCalendar();
     document.querySelectorAll('[data-copy-link]').forEach(b => b.addEventListener('click', copyLink));
-    load().then(prefillMine).catch(e => {
+    load().then(prefillMine).then(fillNames).catch(e => {
       $('tally').textContent = 'Couldn\'t load the guest list right now — refresh to try again.';
       console.error(e);
     });

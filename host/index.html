@@ -56,6 +56,8 @@
   .err { color: #A3261B; font-size: 14px; min-height: 21px; margin-top: 8px; }
   .toggle { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
   .toggle input { width: 20px; height: 20px; }
+  .item { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #EEECE6; font-size: 14px; }
+  .item p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 20px; border-radius: 999px; background: #0B1020; color: #F5F1E8; font-weight: 600; font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.25); z-index: 10; }
 </style>
 </head>
@@ -129,6 +131,23 @@
         <input id="cat-new-slots" class="input" type="number" min="0" max="100" value="4" style="width:90px">
         <button class="b" type="submit">+ Add category</button>
       </form>
+    </section>
+
+    <section class="box">
+      <h2>Music</h2>
+      <p class="muted" style="margin:4px 0 8px">Paste a Spotify (or Apple Music) playlist link and guests get an "Open the party playlist" button.</p>
+      <form id="playlist-form" class="row">
+        <label for="playlist-url" style="position:absolute;left:-9999px">Playlist link</label>
+        <input id="playlist-url" class="input" type="url" placeholder="https://open.spotify.com/playlist/…" style="flex:1;min-width:240px">
+        <button class="b" type="submit">Save link</button>
+      </form>
+      <div id="songs" style="margin-top:12px"></div>
+    </section>
+
+    <section class="box">
+      <h2>The wall</h2>
+      <p class="muted" style="margin:4px 0 8px">Everything guests have posted, newest first. Remove anything that shouldn't be there.</p>
+      <div id="posts"></div>
     </section>
   </main>
 </div>

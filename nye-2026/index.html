@@ -9,6 +9,12 @@
 <meta property="og:title" content="New Year's Eve at the Duffs 🥂">
 <meta property="og:description" content="Thursday, Dec 31 at 7 PM · Columbia, PA. Tap to RSVP and see who's coming.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://joeduffiv.github.io/duff-gatherings/nye-2026/">
+<meta property="og:image" content="https://joeduffiv.github.io/duff-gatherings/nye-2026/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="New Year's Eve at the Duffs · Thursday, Dec 31 · 7 PM">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B1020">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +30,10 @@
   @media (prefers-reduced-motion: reduce) { .sparkle { animation: none; opacity: .5; } }
 </style>
 </head>
-<body data-event="nye-2026" data-countdown="2027-01-01T00:00:00">
+<body data-event="nye-2026" data-countdown="2027-01-01T00:00:00"
+      data-start="2026-12-31T19:00:00" data-end="2027-01-01T01:00:00" data-tz="America/New_York"
+      data-title="New Year's Eve at the Duffs" data-location="3726 Marietta Avenue, Columbia, PA"
+      data-confetti="#E8C872,#F5DE9E,#FFFFFF,#C9A24B,#B8C4E8">
 
 <nav class="nav" aria-label="Main">
   <a class="brand" href="#top">Duff <em>Gatherings</em></a>
@@ -32,6 +41,8 @@
     <a href="#details">Details</a>
     <a href="#rsvp">RSVP</a>
     <a href="#bring">What to bring</a>
+    <a href="#music">Music</a>
+    <a href="#wall">Wall</a>
     <a href="#guests">Who's coming</a>
   </div>
 </nav>
@@ -61,6 +72,7 @@
     <div class="label">When</div>
     <div class="title">Thu, Dec 31 · 7:00 PM</div>
     <div class="body">Countdown and a champagne toast at midnight.</div>
+    <div class="cal-links" data-cal></div>
   </div>
   <div class="card">
     <div class="label">Where</div>
@@ -109,12 +121,47 @@
       <button class="btn btn-block" id="rsvp-submit" type="submit" style="margin-top:20px">Save my RSVP</button>
       <div class="form-msg" id="rsvp-msg" role="status" aria-live="polite"></div>
     </form>
+    <div id="rsvp-cal" class="cal-box hidden">
+      <div style="font-weight:600">Put it on your calendar</div>
+      <div class="cal-links" data-cal></div>
+    </div>
   </section>
 
   <section id="bring" aria-labelledby="bring-title">
     <h2 class="section-title" id="bring-title">What to bring</h2>
     <p class="section-sub">Claim a spot so we don't end up with nine bags of chips. Joe &amp; Lauren have the main food covered.</p>
     <div class="bring-grid" id="bring-grid"><p class="loading">Loading…</p></div>
+  </section>
+</div>
+
+<div class="wrap two-col">
+  <section id="music" aria-labelledby="music-title" style="flex:1 1 380px;min-width:0;scroll-margin-top:16px">
+    <h2 class="section-title" id="music-title">Song requests</h2>
+    <p class="section-sub">What has to be playing when the ball drops? Add your requests.</p>
+    <a id="playlist-link" class="btn btn-ghost hidden" href="#" target="_blank" rel="noopener" style="margin-bottom:16px">Open the party playlist</a>
+    <form id="song-form" class="panel" style="padding:20px" novalidate>
+      <div class="grid-2">
+        <div><label class="field-label" for="song-title">Song</label><input class="input" id="song-title" maxlength="120" required></div>
+        <div><label class="field-label" for="song-artist">Artist</label><input class="input" id="song-artist" maxlength="120"></div>
+      </div>
+      <div class="field"><label for="song-who">Your name</label><input class="input" id="song-who" maxlength="80" required></div>
+      <button class="btn btn-block" type="submit" id="song-submit" style="margin-top:16px">Add to the list</button>
+      <div class="form-msg" id="song-msg" role="alert"></div>
+    </form>
+    <ol class="song-list" id="song-list"></ol>
+  </section>
+
+  <section id="wall" aria-labelledby="wall-title" style="flex:1 1 380px;min-width:0;scroll-margin-top:16px">
+    <h2 class="section-title" id="wall-title">The wall</h2>
+    <p class="section-sub">Say hi, hype it up, or coordinate rides.</p>
+    <form id="wall-form" class="panel" style="padding:20px" novalidate>
+      <label class="field-label" for="wall-body">Message</label>
+      <textarea class="input" id="wall-body" rows="3" maxlength="400" required placeholder="Can't wait! Who's bringing the karaoke machine?"></textarea>
+      <div class="field"><label for="wall-name">Your name</label><input class="input" id="wall-name" maxlength="80" required></div>
+      <button class="btn btn-block" type="submit" id="wall-submit" style="margin-top:16px">Post</button>
+      <div class="form-msg" id="wall-msg" role="alert"></div>
+    </form>
+    <div class="wall-list" id="wall-list"></div>
   </section>
 </div>
 
@@ -168,6 +215,7 @@
 
 <script src="../assets/config.js"></script>
 <script src="../assets/api.js"></script>
+<script src="../assets/effects.js"></script>
 <script src="../assets/guest.js"></script>
 </body>
 </html>

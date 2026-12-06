@@ -125,6 +125,27 @@ dialog h3 { margin: 0; font-family: var(--display); font-weight: 500; font-size:
 .dialog-actions { margin-top: 22px; display: flex; gap: 10px; }
 .dialog-actions .btn { flex: 1; }
 
+/* Hero motion layer */
+.hero > *:not(canvas) { position: relative; z-index: 1; }
+
+/* Calendar */
+.cal-links { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+.cal-links a, .cal-links button { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--text); font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.cal-links a:hover, .cal-links button:hover { border-color: var(--accent); color: var(--text); }
+.cal-box { margin-top: 18px; padding: 16px; border-radius: 14px; border: 1px solid rgba(232,200,114,.35); background: rgba(232,200,114,.08); }
+
+/* Songs + wall */
+.song-list { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.song-list li { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.song-list .num { width: 28px; flex: none; font-family: var(--display); font-size: 20px; color: var(--accent); text-align: center; }
+.song-list .t { font-weight: 600; }
+.song-list .s { font-size: 13px; color: var(--muted); }
+.wall-list { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; max-height: 640px; overflow-y: auto; }
+.post { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.post .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+.post .meta b { color: var(--text); font-weight: 600; }
+.post p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 footer.site { padding: 32px 24px 48px; text-align: center; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 footer.site .sign { font-family: var(--display); font-style: italic; font-size: 22px; color: var(--text); }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 20px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.4); z-index: 10; }
@@ -139,3 +160,6 @@ footer.site .sign { font-family: var(--display); font-style: italic; font-size: 
   .nav-links { gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .bar i { transition: none; } }
+
+/* After midnight the countdown has done its job */
+body.is-after .countdown { display: none; }
