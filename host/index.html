@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Host dashboard · Duff Gatherings</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #F7F6F2; color: #1A1D26; font: 16px/1.5 Inter, system-ui, sans-serif; }
+  a { color: #7A5A00; }
+  button, input, select { font: inherit; color: inherit; }
+  .hidden { display: none !important; }
+  .layout { display: flex; flex-wrap: wrap; min-height: 100vh; }
+  aside { flex: 1 1 220px; max-width: 260px; background: #0B1020; color: #F5F1E8; padding: 24px 16px; display: flex; flex-direction: column; gap: 6px; }
+  @media (max-width: 760px) { aside { max-width: none; } }
+  .brand { font-family: 'Bodoni Moda', serif; font-size: 20px; padding: 0 8px 16px; }
+  .brand em { color: #E8C872; }
+  .side-label { padding: 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #A9B0C7; }
+  .ev { display: block; padding: 10px 12px; border-radius: 10px; color: #C9CEDD; text-decoration: none; background: none; border: 0; text-align: left; cursor: pointer; width: 100%; }
+  .ev[aria-current="true"] { background: #1E2745; color: #F5F1E8; font-weight: 600; }
+  main { flex: 999 1 560px; min-width: 0; padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+  @media (max-width: 560px) { main { padding: 20px 16px; } }
+  h1 { margin: 4px 0 0; font-family: 'Bodoni Moda', serif; font-weight: 500; font-size: 38px; line-height: 1.1; }
+  h2 { margin: 0; font-size: 18px; }
+  .muted { color: #5B6170; font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .spread { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  .b { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D3D0C6; background: #FFFFFF; font-weight: 600; cursor: pointer; }
+  .b:hover { border-color: #1A1D26; }
+  .b-dark { background: #0B1020; color: #F5F1E8; border-color: #0B1020; }
+  .b-danger { color: #A3261B; }
+  .b-sm { min-height: 36px; padding: 0 10px; font-size: 13px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .tile { padding: 18px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E1DA; }
+  .tile b { display: block; margin-top: 4px; font-size: 32px; font-weight: 700; }
+  .tile small { font-size: 14px; font-weight: 500; color: #5B6170; }
+  .box { background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 14px; padding: 20px; }
+  .scroll { margin-top: 12px; overflow-x: auto; }
+  table { width: 100%; min-width: 760px; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5B6170; padding: 10px 12px; border-bottom: 1px solid #E3E1DA; }
+  td { padding: 12px; border-bottom: 1px solid #EEECE6; font-size: 14px; vertical-align: top; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .pill.yes { background: #1A1D26; color: #FFFFFF; }
+  .pill.maybe { background: #DDE5FB; color: #1F3A8A; }
+  .pill.no { background: #EEECE6; color: #5B6170; }
+  .input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #D3D0C6; background: #FFFFFF; font-size: 14px; }
+  .cat { display: grid; grid-template-columns: minmax(0, 1fr) 90px auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #EEECE6; }
+  .claims { grid-column: 1 / -1; font-size: 13px; color: #5B6170; display: flex; flex-wrap: wrap; gap: 6px; }
+  .claims span { background: #F2F0EA; border-radius: 8px; padding: 2px 4px 2px 8px; display: inline-flex; align-items: center; gap: 4px; }
+  .x { border: 0; background: none; cursor: pointer; color: #A3261B; font-weight: 700; min-width: 28px; min-height: 28px; }
+  .login { max-width: 420px; margin: 12vh auto; padding: 32px; background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 20px; }
+  .err { color: #A3261B; font-size: 14px; min-height: 21px; margin-top: 8px; }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+  .toggle input { width: 20px; height: 20px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 20px; border-radius: 999px; background: #0B1020; color: #F5F1E8; font-weight: 600; font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.25); z-index: 10; }
+</style>
+</head>
+<body>
+
+<div id="login" class="login">
+  <div style="font-family:'Bodoni Moda',serif;font-size:22px">Duff <em style="color:#B08A1E">Gatherings</em></div>
+  <h1 style="font-size:30px;margin-top:12px">Host sign-in</h1>
+  <p class="muted">For Joe &amp; Lauren. Guests don't need this page.</p>
+  <form id="login-form">
+    <label for="pass" style="display:block;font-size:13px;font-weight:600;margin-top:16px">Host passphrase</label>
+    <input id="pass" class="input" type="password" autocomplete="current-password" style="width:100%;margin-top:6px" required>
+    <div class="err" id="login-err" role="alert"></div>
+    <button class="b b-dark" type="submit" style="width:100%;margin-top:8px">Sign in</button>
+  </form>
+</div>
+
+<div id="app" class="layout hidden">
+  <aside>
+    <div class="brand">Duff <em>Gatherings</em></div>
+    <div class="side-label">Events</div>
+    <div id="event-list"></div>
+    <div style="margin-top:auto;padding:16px 8px 0"><button class="ev" id="sign-out" type="button" style="padding:0;color:#A9B0C7">Sign out</button></div>
+  </aside>
+
+  <main>
+    <div class="spread">
+      <div>
+        <div class="muted" id="ev-sub"></div>
+        <h1 id="ev-title">…</h1>
+      </div>
+      <div class="row">
+        <a class="b" id="view-page" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">View guest page</a>
+        <button class="b" id="export" type="button">Export CSV</button>
+        <button class="b b-dark" id="copy" type="button">Copy invite link</button>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><span class="muted">Responses</span><b id="t-resp">–</b></div>
+      <div class="tile"><span class="muted">Going · headcount</span><b id="t-going">–</b></div>
+      <div class="tile"><span class="muted">Maybe · headcount</span><b id="t-maybe">–</b></div>
+      <div class="tile"><span class="muted">Can't make it</span><b id="t-no">–</b></div>
+    </div>
+
+    <section class="box">
+      <div class="spread" style="align-items:center">
+        <h2>Guest list</h2>
+        <div class="row">
+          <label class="toggle"><input type="checkbox" id="rsvp-open"> RSVPs open</label>
+          <label for="search" class="muted" style="position:absolute;left:-9999px">Search guests</label>
+          <input id="search" class="input" placeholder="Search guests" type="search">
+        </div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Name</th><th>RSVP</th><th>Party</th><th>Note (private)</th><th>Added by</th><th>Updated</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="box">
+      <h2>What-to-bring slots</h2>
+      <p class="muted" style="margin:4px 0 8px">Set how many of each you want. Guests see a progress bar and can claim a spot until it's full.</p>
+      <div id="cats"></div>
+      <form id="cat-add" class="row" style="margin-top:12px">
+        <label for="cat-new" style="position:absolute;left:-9999px">New category name</label>
+        <input id="cat-new" class="input" placeholder="New category, e.g. Breakfast for overnighters" maxlength="60" style="flex:1;min-width:200px">
+        <label for="cat-new-slots" style="position:absolute;left:-9999px">Slots</label>
+        <input id="cat-new-slots" class="input" type="number" min="0" max="100" value="4" style="width:90px">
+        <button class="b" type="submit">+ Add category</button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/api.js"></script>
+<script src="../assets/host.js"></script>
+</body>
+</html>

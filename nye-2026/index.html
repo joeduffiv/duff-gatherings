@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Year's Eve at the Duffs</title>
+<meta name="description" content="Ring in 2027 with Joe & Lauren — RSVP, sign up to bring something, and see who's coming.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="New Year's Eve at the Duffs 🥂">
+<meta property="og:description" content="Thursday, Dec 31 · Columbia, PA. Tap to RSVP and see who's coming.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0B1020">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/gatherings.css">
+<style>
+  /* ---- New Year's Eve theme: midnight + champagne ---- */
+  :root { --accent: #E8C872; --accent-hover: #F5DE9E; }
+  .hero::before { content: ""; position: absolute; inset: -40% 10% auto; height: 120%; background: radial-gradient(closest-side, rgba(232,200,114,.10), transparent); pointer-events: none; }
+  .hero > * { position: relative; }
+  .sparkle { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--accent); opacity: .0; animation: twinkle 4s infinite ease-in-out; }
+  @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.6); } 50% { opacity: .9; transform: scale(1.4); } }
+  @media (prefers-reduced-motion: reduce) { .sparkle { animation: none; opacity: .5; } }
+</style>
+</head>
+<body data-event="nye-2026" data-countdown="2027-01-01T00:00:00">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="#top">Duff <em>Gatherings</em></a>
+  <div class="nav-links">
+    <a href="#details">Details</a>
+    <a href="#rsvp">RSVP</a>
+    <a href="#bring">What to bring</a>
+    <a href="#guests">Who's coming</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <span class="sparkle" style="top:18%;left:12%;animation-delay:.2s" aria-hidden="true"></span>
+  <span class="sparkle" style="top:32%;left:86%;animation-delay:1.4s" aria-hidden="true"></span>
+  <span class="sparkle" style="top:70%;left:8%;animation-delay:2.1s" aria-hidden="true"></span>
+  <span class="sparkle" style="top:12%;left:64%;animation-delay:3s" aria-hidden="true"></span>
+  <span class="sparkle" style="top:78%;left:92%;animation-delay:.8s" aria-hidden="true"></span>
+  <span class="sparkle" style="top:52%;left:22%;animation-delay:2.6s" aria-hidden="true"></span>
+  <div class="eyebrow">Joe &amp; Lauren invite you to ring in 2027</div>
+  <h1>New Year's Eve <span class="accent-i">at the Duffs</span></h1>
+  <p class="when">Thursday, December 31, 2026 · Start time coming soon<br>3726 Marietta Avenue, Columbia, PA</p>
+  <div class="countdown" id="countdown" aria-label="Countdown to midnight"></div>
+  <p id="countdown-done" class="hidden" style="font-family:var(--display);font-size:28px;font-style:italic;color:var(--accent);margin:24px 0 0">Happy New Year!</p>
+  <div class="cta-row">
+    <a class="btn" href="#rsvp">RSVP now</a>
+    <a class="btn btn-ghost" href="#bring">Sign up to bring something</a>
+  </div>
+  <p class="tally" id="tally" aria-live="polite">Loading the guest list…</p>
+</header>
+
+<main>
+<section id="details" class="wrap details" aria-label="Party details">
+  <div class="card">
+    <div class="label">When</div>
+    <div class="title">Thu, Dec 31 · Time coming soon</div>
+    <div class="body">Countdown and a champagne toast at midnight.</div>
+  </div>
+  <div class="card">
+    <div class="label">Where</div>
+    <div class="title">3726 Marietta Avenue</div>
+    <div class="body">Columbia, PA · <a href="https://maps.google.com/?q=3726+Marietta+Avenue,+Columbia,+PA" target="_blank" rel="noopener">Get directions</a></div>
+  </div>
+  <div class="card">
+    <div class="label">Dress</div>
+    <div class="title">Casual</div>
+    <div class="body">Come comfortable. Hats and noisemakers provided for midnight.</div>
+  </div>
+  <div class="card">
+    <div class="label">Kids</div>
+    <div class="title">Kids welcome</div>
+    <div class="body">Bring the whole family — add kids to your headcount when you RSVP.</div>
+  </div>
+</section>
+
+<div class="wrap two-col">
+  <section id="rsvp" class="panel" aria-labelledby="rsvp-title">
+    <h2 class="section-title" id="rsvp-title">RSVP</h2>
+    <p class="section-sub" style="margin-bottom:22px">No sign-in needed. This phone remembers your answer, so you can change it any time.</p>
+    <div id="rsvp-saved" class="saved-banner hidden"><span id="rsvp-saved-text"></span></div>
+    <div id="rsvp-closed" class="saved-banner hidden">RSVPs are closed. Text Joe or Lauren if your plans change.</div>
+    <form id="rsvp-form" novalidate>
+      <div class="field" style="margin-top:0">
+        <label for="rsvp-name">Your name or household</label>
+        <input class="input" id="rsvp-name" maxlength="80" autocomplete="name" placeholder="e.g. The Miller family" required>
+      </div>
+      <div class="field">
+        <span class="field-label" id="rsvp-q">Will you be there?</span>
+        <div class="choice" id="rsvp-choice" role="group" aria-labelledby="rsvp-q">
+          <button type="button" data-v="yes" aria-pressed="false">I'll be there</button>
+          <button type="button" data-v="maybe" aria-pressed="false">Maybe</button>
+          <button type="button" data-v="no" aria-pressed="false">Can't make it</button>
+        </div>
+      </div>
+      <div class="field grid-2" id="rsvp-counts">
+        <div><label class="field-label" for="rsvp-adults">Adults</label><input class="input" id="rsvp-adults" type="number" inputmode="numeric" min="0" max="20" value="1"></div>
+        <div><label class="field-label" for="rsvp-kids">Kids</label><input class="input" id="rsvp-kids" type="number" inputmode="numeric" min="0" max="20" value="0"></div>
+      </div>
+      <div class="field">
+        <label for="rsvp-note">Note for Joe &amp; Lauren <span style="font-weight:400;color:var(--muted)">(only they see this)</span></label>
+        <textarea class="input" id="rsvp-note" rows="2" maxlength="500"></textarea>
+      </div>
+      <button class="btn btn-block" id="rsvp-submit" type="submit" style="margin-top:20px">Save my RSVP</button>
+      <div class="form-msg" id="rsvp-msg" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section id="bring" aria-labelledby="bring-title">
+    <h2 class="section-title" id="bring-title">What to bring</h2>
+    <p class="section-sub">Claim a spot so we don't end up with nine bags of chips. Joe &amp; Lauren have the main food covered.</p>
+    <div class="bring-grid" id="bring-grid"><p class="loading">Loading…</p></div>
+  </section>
+</div>
+
+<section id="guests" class="wrap" aria-labelledby="guests-title">
+  <div class="guests-head">
+    <div>
+      <h2 class="section-title" id="guests-title">Who's coming</h2>
+      <p class="section-sub" style="margin-bottom:0">Know someone who should come? Add them, or pass along the link.</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn-dashed" id="add-open" type="button" style="border-radius:999px;padding:0 18px">+ Add someone</button>
+      <button class="btn btn-ghost" type="button" data-copy-link style="min-height:44px;padding:0 18px">Share invite link</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Guest groups"></div>
+  <div class="headcount" id="headcount"></div>
+  <div class="guest-grid" id="guest-grid" role="tabpanel"></div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="sign">See you at midnight.</div>
+  <div style="margin-top:8px">Questions? Text Joe or Lauren · Duff Gatherings</div>
+</footer>
+
+<dialog id="add-dialog" aria-labelledby="add-title">
+  <form id="add-form" novalidate>
+    <h3 id="add-title">Add someone</h3>
+    <p class="section-sub" style="margin:6px 0 0">RSVP for a friend or family member who's coming with you or on their own.</p>
+    <div class="field"><label for="add-name">Their name or household</label><input class="input" id="add-name" maxlength="80" required></div>
+    <div class="field">
+      <span class="field-label" id="add-q">Are they coming?</span>
+      <div class="choice" id="add-choice" role="group" aria-labelledby="add-q">
+        <button type="button" data-v="yes" aria-pressed="true">Going</button>
+        <button type="button" data-v="maybe" aria-pressed="false">Maybe</button>
+        <button type="button" data-v="no" aria-pressed="false">Can't</button>
+      </div>
+    </div>
+    <div class="field grid-2" id="add-counts">
+      <div><label class="field-label" for="add-adults">Adults</label><input class="input" id="add-adults" type="number" inputmode="numeric" min="0" max="20" value="1"></div>
+      <div><label class="field-label" for="add-kids">Kids</label><input class="input" id="add-kids" type="number" inputmode="numeric" min="0" max="20" value="0"></div>
+    </div>
+    <div class="field"><label for="add-by">Your name</label><input class="input" id="add-by" maxlength="80" required></div>
+    <div class="form-msg" id="add-msg" role="alert"></div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="add-cancel">Cancel</button>
+      <button class="btn" type="submit" id="add-submit">Add to the list</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/api.js"></script>
+<script src="../assets/guest.js"></script>
+</body>
+</html>
