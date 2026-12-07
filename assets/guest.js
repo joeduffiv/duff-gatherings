@@ -60,8 +60,8 @@
     const closed = event && !event.rsvp_open;
     $('rsvp-closed').classList.toggle('hidden', !closed);
     $('rsvp-form').classList.toggle('hidden', closed);
-    $('song-form').classList.toggle('hidden', closed);
-    $('wall-form').classList.toggle('hidden', closed);
+    $('song-form') && $('song-form').classList.toggle('hidden', closed);
+    $('wall-form') && $('wall-form').classList.toggle('hidden', closed);
   }
 
   // ---------- calendar ----------
@@ -97,6 +97,7 @@
 
   // ---------- song requests ----------
   function renderSongs() {
+    if (!$('song-list')) return;
     const link = $('playlist-link');
     if (event.playlist_url) { link.href = event.playlist_url; link.classList.remove('hidden'); } else link.classList.add('hidden');
     const mine = new Map(mem().songs.map(x => [x.id, x.token]));
@@ -133,6 +134,7 @@
     return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   }
   function renderWall() {
+    if (!$('wall-list')) return;
     const mine = new Map(mem().posts.map(x => [x.id, x.token]));
     $('wall-list').replaceChildren(...(posts.length ? posts.map(x => el('article', { class: 'post' },
       el('div', { class: 'meta' }, el('b', {}, x.name),
@@ -165,16 +167,17 @@
   function fillNames() {
     const n = mem().myName;
     if (!n) return;
-    for (const id of ['song-who', 'wall-name']) if (!$(id).value) $(id).value = n;
+    for (const id of ['song-who', 'wall-name']) if ($(id) && !$(id).value) $(id).value = n;
   }
 
   function count(st) { return rsvps.filter(r => r.status === st).length; }
+  const ppl = (n) => n + (n === 1 ? ' person' : ' people');
   function heads(st) { return rsvps.filter(r => r.status === st).reduce((n, r) => n + r.adults + r.kids, 0); }
 
   function renderTally() {
     const t = $('tally');
     if (!rsvps.length) { t.textContent = 'Be the first to RSVP!'; return; }
-    t.textContent = heads('yes') + ' people going · ' + count('maybe') + ' maybe · ' + count('no') + " can't make it";
+    t.textContent = ppl(heads('yes')) + ' going · ' + count('maybe') + ' maybe · ' + count('no') + " can't make it";
   }
 
   // ---------- guest list ----------
@@ -199,8 +202,8 @@
           el('div', { class: 'name' }, r.name, mine.has(r.id) ? el('span', { style: 'color:var(--accent);font-weight:500' }, r.id === meId ? ' · you' : ' · you added') : null),
           sub ? el('div', { class: 'sub' }, sub) : null)));
     }
-    $('headcount').textContent = tab === 'no' ? '' : heads(tab) + ' people (' +
-      rsvps.filter(r => r.status === tab).reduce((n, r) => n + r.kids, 0) + ' kids)';
+    const k = rsvps.filter(r => r.status === tab).reduce((n, r) => n + r.kids, 0);
+    $('headcount').textContent = tab === 'no' ? '' : ppl(heads(tab)) + (k ? ' (' + k + (k === 1 ? ' kid)' : ' kids)') : '');
   }
 
   // ---------- RSVP form ----------
@@ -360,11 +363,12 @@
       $('add-counts').classList.toggle('hidden', v === 'no');
     });
     $('rsvp-form').addEventListener('submit', submitRsvp);
-    $('add-open').addEventListener('click', openAdd);
-    $('add-cancel').addEventListener('click', () => $('add-dialog').close());
-    $('add-form').addEventListener('submit', submitAdd);
-    $('song-form').addEventListener('submit', submitSong);
-    $('wall-form').addEventListener('submit', submitWall);
+    const on = (id, ev, fn) => { const n = $(id); if (n) n.addEventListener(ev, fn); };
+    on('add-open', 'click', openAdd);
+    on('add-cancel', 'click', () => $('add-dialog').close());
+    on('add-form', 'submit', submitAdd);
+    on('song-form', 'submit', submitSong);
+    on('wall-form', 'submit', submitWall);
     renderCalendar();
     document.querySelectorAll('[data-copy-link]').forEach(b => b.addEventListener('click', copyLink));
     load().then(prefillMine).then(fillNames).catch(e => {

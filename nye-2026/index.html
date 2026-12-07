@@ -41,7 +41,6 @@
     <a href="#details">Details</a>
     <a href="#rsvp">RSVP</a>
     <a href="#bring">What to bring</a>
-    <a href="#music">Music</a>
     <a href="#wall">Wall</a>
     <a href="#guests">Who's coming</a>
   </div>
@@ -56,7 +55,7 @@
   <span class="sparkle" style="top:52%;left:22%;animation-delay:2.6s" aria-hidden="true"></span>
   <div class="eyebrow">Joe &amp; Lauren invite you to ring in 2027</div>
   <h1>New Year's Eve <span class="accent-i">at the Duffs</span></h1>
-  <p class="when">Thursday, December 31, 2026 · 7:00 PM until past midnight<br>3726 Marietta Avenue, Columbia, PA</p>
+  <p class="when">Thursday, December 31, 2026 · <span style="white-space:nowrap">7:00 PM</span> until past midnight<br>3726 Marietta Avenue, Columbia, PA</p>
   <div class="countdown" id="countdown" aria-label="Countdown to midnight"></div>
   <p id="countdown-done" class="hidden" style="font-family:var(--display);font-size:28px;font-style:italic;color:var(--accent);margin:24px 0 0">Happy New Year!</p>
   <div class="cta-row">
@@ -72,17 +71,13 @@
     <div class="label">When</div>
     <div class="title">Thu, Dec 31 · 7:00 PM</div>
     <div class="body">Countdown and a champagne toast at midnight.</div>
+    <div class="cal-label">Add to calendar</div>
     <div class="cal-links" data-cal></div>
   </div>
   <div class="card">
     <div class="label">Where</div>
     <div class="title">3726 Marietta Avenue</div>
     <div class="body">Columbia, PA · <a href="https://maps.google.com/?q=3726+Marietta+Avenue,+Columbia,+PA" target="_blank" rel="noopener">Get directions</a></div>
-  </div>
-  <div class="card">
-    <div class="label">Dress</div>
-    <div class="title">Casual</div>
-    <div class="body">Come comfortable. Hats and noisemakers provided for midnight.</div>
   </div>
   <div class="card">
     <div class="label">Kids</div>
@@ -94,7 +89,7 @@
 <div class="wrap two-col">
   <section id="rsvp" class="panel" aria-labelledby="rsvp-title">
     <h2 class="section-title" id="rsvp-title">RSVP</h2>
-    <p class="section-sub" style="margin-bottom:22px">No sign-in needed. This phone remembers your answer, so you can change it any time.</p>
+    <p class="section-sub" style="margin-bottom:22px">Let us know if you can make it. You can come back and change your answer anytime.</p>
     <div id="rsvp-saved" class="saved-banner hidden"><span id="rsvp-saved-text"></span></div>
     <div id="rsvp-closed" class="saved-banner hidden">RSVPs are closed. Text Joe or Lauren if your plans change.</div>
     <form id="rsvp-form" novalidate>
@@ -122,36 +117,20 @@
       <div class="form-msg" id="rsvp-msg" role="status" aria-live="polite"></div>
     </form>
     <div id="rsvp-cal" class="cal-box hidden">
-      <div style="font-weight:600">Put it on your calendar</div>
+      <div class="cal-label" style="margin-top:0">Add to calendar</div>
       <div class="cal-links" data-cal></div>
     </div>
   </section>
 
   <section id="bring" aria-labelledby="bring-title">
     <h2 class="section-title" id="bring-title">What to bring</h2>
-    <p class="section-sub">Claim a spot so we don't end up with nine bags of chips. Joe &amp; Lauren have the main food covered.</p>
+    <p class="section-sub">Claim a spot so we don't end up with nine bags of chips.</p>
     <div class="bring-grid" id="bring-grid"><p class="loading">Loading…</p></div>
   </section>
 </div>
 
-<div class="wrap two-col">
-  <section id="music" aria-labelledby="music-title" style="flex:1 1 380px;min-width:0;scroll-margin-top:16px">
-    <h2 class="section-title" id="music-title">Song requests</h2>
-    <p class="section-sub">What has to be playing when the ball drops? Add your requests.</p>
-    <a id="playlist-link" class="btn btn-ghost hidden" href="#" target="_blank" rel="noopener" style="margin-bottom:16px">Open the party playlist</a>
-    <form id="song-form" class="panel" style="padding:20px" novalidate>
-      <div class="grid-2">
-        <div><label class="field-label" for="song-title">Song</label><input class="input" id="song-title" maxlength="120" required></div>
-        <div><label class="field-label" for="song-artist">Artist</label><input class="input" id="song-artist" maxlength="120"></div>
-      </div>
-      <div class="field"><label for="song-who">Your name</label><input class="input" id="song-who" maxlength="80" required></div>
-      <button class="btn btn-block" type="submit" id="song-submit" style="margin-top:16px">Add to the list</button>
-      <div class="form-msg" id="song-msg" role="alert"></div>
-    </form>
-    <ol class="song-list" id="song-list"></ol>
-  </section>
-
-  <section id="wall" aria-labelledby="wall-title" style="flex:1 1 380px;min-width:0;scroll-margin-top:16px">
+<div class="wrap" style="padding-bottom:56px">
+  <section id="wall" aria-labelledby="wall-title" style="max-width:760px;scroll-margin-top:16px">
     <h2 class="section-title" id="wall-title">The wall</h2>
     <p class="section-sub">Say hi, hype it up, or coordinate rides.</p>
     <form id="wall-form" class="panel" style="padding:20px" novalidate>
@@ -169,11 +148,6 @@
   <div class="guests-head">
     <div>
       <h2 class="section-title" id="guests-title">Who's coming</h2>
-      <p class="section-sub" style="margin-bottom:0">Know someone who should come? Add them, or pass along the link.</p>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px">
-      <button class="btn-dashed" id="add-open" type="button" style="border-radius:999px;padding:0 18px">+ Add someone</button>
-      <button class="btn btn-ghost" type="button" data-copy-link style="min-height:44px;padding:0 18px">Share invite link</button>
     </div>
   </div>
   <div class="tabs" id="tabs" role="tablist" aria-label="Guest groups"></div>
@@ -183,8 +157,8 @@
 </main>
 
 <footer class="site">
-  <div class="sign">See you at midnight.</div>
-  <div style="margin-top:8px">Questions? Text Joe or Lauren · Duff Gatherings</div>
+  <div class="sign">Hope to toast with you at midnight.</div>
+  <div style="margin-top:8px">Questions? Text Joe or Lauren.</div>
 </footer>
 
 <dialog id="add-dialog" aria-labelledby="add-title">

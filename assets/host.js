@@ -56,10 +56,11 @@
     $('t-maybe').textContent = hc(by('maybe'));
     $('t-no').textContent = by('no').length;
     renderRows(); renderCats(); renderSongs(); renderPosts();
-    if (document.activeElement !== $('playlist-url')) $('playlist-url').value = current.playlist_url || '';
+    if ($('playlist-url') && document.activeElement !== $('playlist-url')) $('playlist-url').value = current.playlist_url || '';
   }
 
   function renderSongs() {
+    if (!$('songs')) return;
     $('songs').replaceChildren(...(songs.length ? songs.map((x, i) => el('div', { class: 'item' },
       el('div', {}, el('b', {}, (i + 1) + '. ' + x.song), x.artist ? ' — ' + x.artist : '', el('div', { class: 'muted' }, 'requested by ' + x.who)),
       el('button', { class: 'b b-sm b-danger', type: 'button', onclick: () => confirm('Remove "' + x.song + '"?') &&
@@ -125,8 +126,10 @@
       .concat(rows.map(r => [r.name, STATUS[r.status], r.adults, r.kids, r.note, r.added_by || 'Themselves', new Date(r.updated_at).toLocaleString()].map(q).join(',')));
     lines.push('', ['Category', 'Item', 'Who'].map(q).join(','));
     for (const c of cats) for (const x of claims.filter(x => x.category_id === c.id)) lines.push([c.name, x.item, x.who].map(q).join(','));
-    lines.push('', ['Song', 'Artist', 'Requested by'].map(q).join(','));
-    for (const x of songs) lines.push([x.song, x.artist, x.who].map(q).join(','));
+    if (songs.length) {
+      lines.push('', ['Song', 'Artist', 'Requested by'].map(q).join(','));
+      for (const x of songs) lines.push([x.song, x.artist, x.who].map(q).join(','));
+    }
     const a = el('a', { href: URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' })), download: current.slug + '-guests.csv' });
     document.body.append(a); a.click(); a.remove();
   }
@@ -151,7 +154,7 @@
     });
     $('rsvp-open').addEventListener('change', (e) => guard(() => api.rpc('admin_set_rsvp_open',
       { p_pass: pass, p_event: current.slug, p_open: e.target.checked }), e.target.checked ? 'RSVPs open' : 'RSVPs closed'));
-    $('playlist-form').addEventListener('submit', (ev) => {
+    $('playlist-form') && $('playlist-form').addEventListener('submit', (ev) => {
       ev.preventDefault();
       const url = $('playlist-url').value.trim();
       if (url && !/^https:\/\//.test(url)) { toast('The link should start with https://'); return; }
