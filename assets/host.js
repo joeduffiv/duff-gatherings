@@ -4,22 +4,25 @@
   const api = window.DG_API;
   const $ = (id) => document.getElementById(id);
   const STATUS = { yes: 'Going', maybe: 'Maybe', no: "Can't make it" };
-  let pass = sessionStorage.getItem('dg:host') || '';
-  let events = [], current = null, rows = [], cats = [], claims = [], songs = [], posts = [];
+  let pass = localStorage.getItem('dg:host') || sessionStorage.getItem('dg:host') || '';
+  let events = [], current = null, rows = [], cats = [], claims = [], songs = [], posts = [], activity = [], editing = null;
 
   const siteRoot = location.href.replace(/host\/(index\.html)?([?#].*)?$/, '');
   const eventUrl = (slug) => siteRoot + slug + '/';
   const fmt = (d) => new Date(d).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-  async function signIn(p) {
+  async function signIn(p, remember) {
     const ok = await api.rpc('is_admin', { p_pass: p });
     if (!ok) throw new Error('That passphrase didn\'t match.');
     pass = p; sessionStorage.setItem('dg:host', p);
+    if (remember === true) localStorage.setItem('dg:host', p);
+    if (remember === false) localStorage.removeItem('dg:host');
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
     events = await api.get('events?select=id,slug,title,rsvp_open,playlist_url,created_at&order=created_at.desc');
     const want = new URLSearchParams(location.search).get('event');
     current = events.find(e => e.slug === want) || events[0];
     renderEvents(); await load();
+    document.dispatchEvent(new CustomEvent('dg:signed-in', { detail: { pass: () => pass } }));
   }
 
   function renderEvents() {
@@ -31,12 +34,13 @@
 
   async function load() {
     if (!current) return;
-    [rows, cats, claims, songs, posts] = await Promise.all([
+    [rows, cats, claims, songs, posts, activity] = await Promise.all([
       api.rpc('admin_rsvps', { p_pass: pass, p_event: current.slug }),
       api.get('bring_categories?select=id,name,slots,sort&event_id=eq.' + current.id + '&order=sort'),
       api.get('bring_claims?select=id,category_id,item,who&event_id=eq.' + current.id + '&order=created_at'),
       api.get('song_requests?select=id,song,artist,who,created_at&event_id=eq.' + current.id + '&order=created_at'),
-      api.get('messages?select=id,name,body,created_at&event_id=eq.' + current.id + '&order=created_at.desc&limit=500')
+      api.get('messages?select=id,name,body,created_at&event_id=eq.' + current.id + '&order=created_at.desc&limit=500'),
+      api.rpc('admin_activity', { p_pass: pass, p_event: current.slug })
     ]);
     const fresh = (await api.get('events?select=rsvp_open,playlist_url&id=eq.' + current.id))[0];
     if (fresh) { current.rsvp_open = fresh.rsvp_open; current.playlist_url = fresh.playlist_url; }
@@ -55,7 +59,7 @@
     $('t-going').replaceChildren(String(hc(by('yes'))), ' ', el('small', {}, (hc(by('yes')) - kids(by('yes'))) + ' adults · ' + kids(by('yes')) + ' kids'));
     $('t-maybe').textContent = hc(by('maybe'));
     $('t-no').textContent = by('no').length;
-    renderRows(); renderCats(); renderSongs(); renderPosts();
+    renderRows(); renderCats(); renderSongs(); renderPosts(); renderActivity();
     if ($('playlist-url') && document.activeElement !== $('playlist-url')) $('playlist-url').value = current.playlist_url || '';
   }
 
@@ -75,6 +79,52 @@
       : [el('p', { class: 'muted' }, 'No posts yet.')]));
   }
 
+  function renderActivity() {
+    const icon = { rsvp: '💌', bring: '🍽️', post: '💬' };
+    $('activity').replaceChildren(...(activity.length ? activity.map(a => el('div', { class: 'item' },
+      el('div', { style: 'min-width:0' }, (icon[a.kind] || '') + ' ', el('b', {}, a.title), a.by_host && el('span', { class: 'muted' }, ' · by you two'), a.body && el('p', { class: 'muted' }, a.body)),
+      el('time', { datetime: a.created_at }, fmt(a.created_at))))
+      : [el('p', { class: 'muted' }, 'Nothing new yet. Activity shows up here from now on.')]));
+  }
+
+  // Refresh in the background, but never while someone is typing or has unsaved edits.
+  function refresh() {
+    if (!pass || !current || document.hidden || $('app').classList.contains('hidden') || $('rsvp-dialog').open) return;
+    if ([...$('cats').querySelectorAll('input')].some(i => i === document.activeElement || i.value !== i.defaultValue)) return;
+    load().catch(() => {});
+  }
+
+  function openRsvp(r) {
+    editing = r || null;
+    $('rsvp-form').reset(); $('r-err').textContent = '';
+    $('rsvp-title').textContent = r ? 'Edit RSVP' : 'RSVP for someone';
+    if (r) {
+      $('r-name').value = r.name; $('r-note').value = r.note || '';
+      if (r.status !== 'no') { $('r-adults').value = r.adults; $('r-kids').value = r.kids; }
+      $('rsvp-form').elements['r-status'].value = r.status;
+    }
+    syncParty(); $('rsvp-dialog').showModal(); $('r-name').focus();
+  }
+  const syncParty = () => $('r-party').classList.toggle('hidden', $('rsvp-form').elements['r-status'].value === 'no');
+
+  async function saveRsvp(ev) {
+    ev.preventDefault();
+    const name = $('r-name').value.trim(), status = $('rsvp-form').elements['r-status'].value, no = status === 'no';
+    const adults = no ? 0 : +$('r-adults').value || 0, kids = no ? 0 : +$('r-kids').value || 0;
+    if (!name) { $('r-err').textContent = 'Please enter a name.'; return; }
+    if (!no && adults + kids < 1) { $('r-err').textContent = 'How many people? Enter at least 1.'; return; }
+    const twin = !editing && rows.find(r => r.name.trim().toLowerCase() === name.toLowerCase());
+    if (twin && !confirm(twin.name + ' is already on the list (' + STATUS[twin.status] + '). Add a second one anyway? To change theirs, cancel and tap Edit.')) return;
+    $('r-save').disabled = true;
+    try {
+      await api.rpc('admin_save_rsvp', { p_pass: pass, p_event: current.slug, p_id: editing && editing.id,
+        p_name: name, p_status: status, p_adults: adults, p_kids: kids, p_note: $('r-note').value });
+      $('rsvp-dialog').close(); toast('Saved: ' + name + ', ' + STATUS[status]);
+      await load().catch(() => toast('Saved, but the list could not refresh.'));
+    } catch (e) { $('r-err').textContent = e.message; }
+    finally { $('r-save').disabled = false; }
+  }
+
   function renderRows() {
     const q = $('search').value.trim().toLowerCase();
     const list = rows.filter(r => !q || r.name.toLowerCase().includes(q) || (r.added_by || '').toLowerCase().includes(q));
@@ -83,12 +133,14 @@
     $('rows').replaceChildren(...(list.length ? list.map(r => el('tr', {},
       el('td', { style: 'font-weight:600' }, r.name),
       el('td', {}, el('span', { class: 'pill ' + r.status }, STATUS[r.status])),
-      el('td', {}, party(r.adults, r.kids) || '—'),
-      el('td', { style: 'max-width:280px' }, r.note || '—'),
-      el('td', {}, r.added_by || 'Themselves'),
-      el('td', { style: 'white-space:nowrap' }, fmt(r.updated_at)),
-      el('td', {}, el('button', { class: 'b b-sm b-danger', type: 'button', onclick: () => removeRsvp(r) }, 'Remove'))
-    )) : [el('tr', {}, el('td', { colspan: '7', class: 'muted' }, q ? 'No matches.' : 'No RSVPs yet. Share the invite link!'))]));
+      el('td', { class: 'wide' + (party(r.adults, r.kids) ? '' : ' empty') }, party(r.adults, r.kids) || '—'),
+      el('td', { class: 'wide' + (r.note ? '' : ' empty'), 'data-l': 'Note:', style: 'max-width:280px' }, r.note || '—'),
+      el('td', { class: 'wide' + (r.added_by ? '' : ' empty'), 'data-l': 'Added by' }, r.added_by || 'Themselves'),
+      el('td', { class: 'wide muted', style: 'white-space:nowrap' }, fmt(r.updated_at)),
+      el('td', { class: 'wide acts' }, el('div', { class: 'row', style: 'flex-wrap:nowrap' },
+        el('button', { class: 'b b-sm', type: 'button', 'aria-label': 'Edit ' + r.name, onclick: () => openRsvp(r) }, 'Edit'),
+        el('button', { class: 'b b-sm b-danger', type: 'button', 'aria-label': 'Remove ' + r.name, onclick: () => removeRsvp(r) }, 'Remove')))
+    )) : [el('tr', {}, el('td', { colspan: '7', class: 'muted wide' }, q ? 'No matches.' : 'No RSVPs yet. Share the invite link!'))]));
   }
 
   function renderCats() {
@@ -135,14 +187,14 @@
   }
 
   function signOut() {
-    pass = ''; sessionStorage.removeItem('dg:host');
+    pass = ''; sessionStorage.removeItem('dg:host'); localStorage.removeItem('dg:host');
     $('app').classList.add('hidden'); $('login').classList.remove('hidden');
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     $('login-form').addEventListener('submit', async (ev) => {
       ev.preventDefault(); $('login-err').textContent = '';
-      try { await signIn($('pass').value); $('pass').value = ''; }
+      try { await signIn($('pass').value, $('remember').checked); $('pass').value = ''; }
       catch (e) { $('login-err').textContent = e.message; }
     });
     $('sign-out').addEventListener('click', signOut);
@@ -167,6 +219,24 @@
       guard(() => api.rpc('admin_save_category', { p_pass: pass, p_event: current.slug, p_id: null, p_name: name, p_slots: +$('cat-new-slots').value || 0, p_sort: sort }), 'Added')
         .then(() => { $('cat-new').value = ''; });
     });
-    if (pass) signIn(pass).catch(signOut);
+    $('add-rsvp').addEventListener('click', () => openRsvp());
+    $('r-cancel').addEventListener('click', () => $('rsvp-dialog').close());
+    $('rsvp-form').addEventListener('submit', saveRsvp);
+    $('rsvp-form').addEventListener('change', syncParty);
+    document.addEventListener('visibilitychange', refresh);
+    setInterval(refresh, 60000);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', async (ev) => {
+      if (ev.data.type === 'open' && !$('rsvp-dialog').open) {
+        const slug = new URL(ev.data.url).searchParams.get('event');
+        const e = events.find(x => x.slug === slug);
+        if (e && e !== current) { current = e; renderEvents(); }
+      }
+      refresh();
+    });
+    // A bad connection shouldn't sign you out; only a rejected passphrase should.
+    if (pass) signIn(pass).catch((e) => {
+      if (/passphrase/i.test(e.message)) signOut();
+      else $('login-err').textContent = 'Could not connect. Check your signal and reload.';
+    });
   });
 })();

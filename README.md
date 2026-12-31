@@ -17,6 +17,8 @@ add friends, sign up to bring something, and see who's coming.
 | `assets/api.js` | Tiny database client + helpers |
 | `assets/guest.js` | Guest page: RSVP, add someone, what to bring, guest list |
 | `assets/host.js` | Host dashboard |
+| `assets/alerts.js`, `host/sw.js` | Phone alerts for hosts |
+| `host/manifest.webmanifest` | Lets the dashboard install as an app |
 | `nye-2026/index.html` | New Year's Eve 2026 page (copy, theme, details) |
 
 ## Set or change the host passphrase
@@ -28,6 +30,20 @@ select set_admin_passphrase('your long passphrase here');
 ```
 
 The website can't call this function — only the SQL editor can.
+
+## Phone alerts
+
+- **iPhone:** open `/host/` in Safari, tap Share, then **Add to Home Screen**. Open
+  the new Gatherings app, sign in, and tap **Turn on alerts**. iPhones only
+  allow alerts from the installed app.
+- **Android:** open `/host/` in Chrome, sign in, tap **Turn on alerts**
+  (and **Install app** if you'd like the icon).
+- Guest RSVPs, changes, bring-list sign-ups and wall posts send an alert.
+  Changes made from the dashboard are logged in Recent activity but don't.
+- How it works: database triggers write to `activity` and call the Supabase
+  Edge Function `push-alert`, which sends to every row in `push_subscriptions`.
+  Its signing keys live in the private `push_config` table. If a phone stops
+  getting alerts, look at `last_error` in `push_subscriptions`.
 
 ## Make a new party
 

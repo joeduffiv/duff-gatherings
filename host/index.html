@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Host dashboard · Duff Gatherings</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Gatherings">
+<meta name="theme-color" content="#0B1020">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -58,6 +63,42 @@
   .toggle input { width: 20px; height: 20px; }
   .item { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #EEECE6; font-size: 14px; }
   .item p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .alerts { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: 14px; background: #FBF3DC; border: 1px solid #E8D59B; font-size: 14px; }
+  .alerts[hidden] { display: none; }
+  .alerts.on { background: #FFFFFF; border-color: #E3E1DA; }
+  .alerts p { margin: 0; flex: 1 1 260px; }
+  .activity { max-height: 380px; overflow-y: auto; }
+  .activity time { color: #5B6170; font-size: 13px; white-space: nowrap; }
+  dialog { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; border: 0; border-radius: 20px; padding: 24px; color: inherit; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  dialog::backdrop { background: rgba(11,16,32,.6); }
+  .f { display: block; margin-top: 16px; font-size: 13px; font-weight: 600; }
+  .f .input { display: block; width: 100%; margin-top: 6px; font-size: 16px; font-weight: 400; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  fieldset { border: 0; margin: 16px 0 0; padding: 0; }
+  legend { font-size: 13px; font-weight: 600; padding: 0 0 6px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 8px; }
+  .choices label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1px solid #D3D0C6; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; text-align: center; }
+  .choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .choices label:has(:checked) { background: #0B1020; color: #F5F1E8; border-color: #0B1020; }
+  .choices label:has(:focus-visible) { outline: 3px solid #E8C872; outline-offset: 2px; }
+  @media (max-width: 760px) {
+    aside { padding-top: calc(16px + env(safe-area-inset-top)); }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .tile { padding: 12px 14px; }
+    .tile b { font-size: 26px; }
+    .tile small { display: block; font-size: 13px; }
+    table, tbody { display: block; min-width: 0; }
+    thead { display: none; }
+    tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 14px 0; border-bottom: 1px solid #EEECE6; }
+    td { display: block; padding: 0; border: 0; max-width: none !important; }
+    td[data-l]::before { content: attr(data-l) ' '; color: #5B6170; }
+    td.wide { grid-column: 1 / -1; }
+    td.empty { display: none; }
+    td.acts { margin-top: 8px; }
+    #search { flex: 1 1 100%; font-size: 16px; }
+    .cat { grid-template-columns: minmax(0, 1fr) 72px; }
+    .cat > .row { grid-column: 1 / -1; }
+  }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 20px; border-radius: 999px; background: #0B1020; color: #F5F1E8; font-weight: 600; font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.25); z-index: 10; }
 </style>
 </head>
@@ -70,6 +111,7 @@
   <form id="login-form">
     <label for="pass" style="display:block;font-size:13px;font-weight:600;margin-top:16px">Host passphrase</label>
     <input id="pass" class="input" type="password" autocomplete="current-password" style="width:100%;margin-top:6px" required>
+    <label class="toggle" style="margin-top:14px"><input type="checkbox" id="remember" checked> Keep me signed in on this device</label>
     <div class="err" id="login-err" role="alert"></div>
     <button class="b b-dark" type="submit" style="width:100%;margin-top:8px">Sign in</button>
   </form>
@@ -96,6 +138,8 @@
       </div>
     </div>
 
+    <div class="alerts" id="alerts" hidden></div>
+
     <div class="tiles">
       <div class="tile"><span class="muted">Responses</span><b id="t-resp">–</b></div>
       <div class="tile"><span class="muted">Going · headcount</span><b id="t-going">–</b></div>
@@ -107,6 +151,7 @@
       <div class="spread" style="align-items:center">
         <h2>Guest list</h2>
         <div class="row">
+          <button class="b b-dark" id="add-rsvp" type="button">+ RSVP for someone</button>
           <label class="toggle"><input type="checkbox" id="rsvp-open"> RSVPs open</label>
           <label for="search" class="muted" style="position:absolute;left:-9999px">Search guests</label>
           <input id="search" class="input" placeholder="Search guests" type="search">
@@ -118,6 +163,12 @@
           <tbody id="rows"></tbody>
         </table>
       </div>
+    </section>
+
+    <section class="box">
+      <h2>Recent activity</h2>
+      <p class="muted" style="margin:4px 0 8px">New RSVPs, changes, food sign-ups and wall posts, newest first.</p>
+      <div id="activity" class="activity"></div>
     </section>
 
     <section class="box">
@@ -141,8 +192,34 @@
   </main>
 </div>
 
+<dialog id="rsvp-dialog" aria-labelledby="rsvp-title">
+  <form id="rsvp-form">
+    <h2 id="rsvp-title">RSVP for someone</h2>
+    <label class="f">Name<input id="r-name" class="input" maxlength="80" required autocomplete="off" placeholder="e.g. The Smith Family"></label>
+    <fieldset>
+      <legend>Are they coming?</legend>
+      <div class="choices">
+        <label><input type="radio" name="r-status" value="yes" required>Going</label>
+        <label><input type="radio" name="r-status" value="maybe">Maybe</label>
+        <label><input type="radio" name="r-status" value="no">Can't make it</label>
+      </div>
+    </fieldset>
+    <div class="two" id="r-party">
+      <label class="f">Adults<input id="r-adults" class="input" type="number" inputmode="numeric" min="0" max="20" value="1"></label>
+      <label class="f">Kids<input id="r-kids" class="input" type="number" inputmode="numeric" min="0" max="20" value="0"></label>
+    </div>
+    <label class="f">Note (only you two see this)<input id="r-note" class="input" maxlength="500" autocomplete="off"></label>
+    <div class="err" id="r-err" role="alert"></div>
+    <div class="row" style="justify-content:flex-end">
+      <button class="b" type="button" id="r-cancel">Cancel</button>
+      <button class="b b-dark" type="submit" id="r-save">Save RSVP</button>
+    </div>
+  </form>
+</dialog>
+
 <script src="../assets/config.js"></script>
 <script src="../assets/api.js"></script>
-<script src="../assets/host.js"></script>
+<script src="../assets/host.js?v=2"></script>
+<script src="../assets/alerts.js?v=2"></script>
 </body>
 </html>
